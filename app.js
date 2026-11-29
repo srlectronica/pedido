@@ -1,13 +1,12 @@
-// Número de WhatsApp receptor, en formato internacional sin + ni espacios.
+// Número receptor en formato internacional, sin + ni espacios.
 const WHATSAPP_NUMBER = "525667968039";
 
-const flavorFields = [
+const tamaleFields = [
   ["Verde", "verde"],
   ["Mole", "mole"],
   ["Dulce", "dulce"],
   ["Rajas", "rajas"],
-  ["Champiñones", "champinones"],
-  ["Vaso de atole", "atole"]
+  ["Champiñones", "champinones"]
 ];
 
 const form = document.getElementById("orderForm");
@@ -17,59 +16,75 @@ const errorElement = document.getElementById("error");
 
 function quantityOf(id) {
   const input = document.getElementById(id);
-  const value = Number(input.value);
-  if (input.value.trim() === "" || !Number.isFinite(value) || value < 0 || !Number.isInteger(value)) {
-    return null;
-  }
+  if (!input) return 0;
+  const raw = input.value.trim();
+  if (raw === "") return null;
+  const value = Number(raw);
+  if (!Number.isFinite(value) || value < 0 || !Number.isInteger(value)) return null;
   return value;
 }
 
 function getOrder() {
-  const items = [];
-  let total = 0;
+  const tamales = [];
+  let totalTamales = 0;
 
-  for (const [label, id] of flavorFields) {
+  for (const [label, id] of tamaleFields) {
     const quantity = quantityOf(id);
-    if (quantity === null) return { error: `Revisa la cantidad de ${label}. Usa un número entero igual o mayor que 0.` };
+    if (quantity === null) {
+      return { error: `Revisa la cantidad de ${label}. Escribe un número entero igual o mayor que 0.` };
+    }
     if (quantity > 0) {
-      items.push({ label, quantity });
-      total += quantity;
+      tamales.push({ label, quantity });
+      totalTamales += quantity;
     }
   }
 
   const otherQuantity = quantityOf("otroCantidad");
-  if (otherQuantity === null) return { error: "Revisa la cantidad de Otro. Usa un número entero igual o mayor que 0." };
+  if (otherQuantity === null) {
+    return { error: "Revisa la cantidad de Otro sabor. Escribe un número entero igual o mayor que 0." };
+  }
 
   const otherFlavor = document.getElementById("otroSabor").value.trim();
   if (otherQuantity > 0 && !otherFlavor) {
-    return { error: "Escribe cuál es el otro sabor." };
-  }
-  if (otherQuantity === 0 && otherFlavor) {
-    // No se incluye un sabor sin cantidad.
+    return { error: "Escribe el nombre del otro sabor." };
   }
   if (otherQuantity > 0) {
-    items.push({ label: otherFlavor, quantity: otherQuantity });
-    total += otherQuantity;
+    tamales.push({ label: otherFlavor, quantity: otherQuantity });
+    totalTamales += otherQuantity;
   }
 
-  return { items, total };
+  // El atole se captura y se agrega por separado para asegurar que viaje en WhatsApp.
+  const atoleQuantity = quantityOf("atole");
+  if (atoleQuantity === null) {
+    return { error: "Revisa la cantidad de vasos de atole. Escribe un número entero igual o mayor que 0." };
+  }
+
+  return { tamales, atoleQuantity, totalTamales };
 }
 
 function renderSummary() {
   const order = getOrder();
+
   if (order.error) {
     summaryItems.innerHTML = '<p class="empty">Revisa las cantidades ingresadas.</p>';
     totalElement.textContent = "—";
     return;
   }
+
   summaryItems.replaceChildren();
-  if (order.items.length === 0) {
+
+  const items = [...order.tamales];
+  if (order.atoleQuantity > 0) {
+    items.push({ label: "Vaso de atole", quantity: order.atoleQuantity });
+  }
+
+  if (items.length === 0) {
     const empty = document.createElement("p");
     empty.className = "empty";
-    empty.textContent = "Aún no has agregado tamales.";
+    empty.textContent = "Aún no has agregado productos.";
     summaryItems.appendChild(empty);
   } else {
-    for (const item of order.items) {
+    for (const item of items) {
       const row = document.createElement("p");
       const name = document.createElement("span");
       const qty = document.createElement("strong");
@@ -79,7 +94,9 @@ function renderSummary() {
       summaryItems.appendChild(row);
     }
   }
-  totalElement.textContent = String(order.total);
+
+  const totalProducts = order.totalTamales + order.atoleQuantity;
+  totalElement.textContent = `${totalProducts} (${order.totalTamales} tamales${order.atoleQuantity ? ` y ${order.atoleQuantity} vasos de atole` : ""})`;
 }
 
 document.querySelectorAll('input[type="number"]').forEach(input => {
@@ -96,8 +113,8 @@ document.getElementById("reviewButton").addEventListener("click", () => {
     errorElement.textContent = order.error;
     return;
   }
-  if (order.total === 0) {
-    errorElement.textContent = "Agrega al menos un tamal a tu pedido.";
+  if (order.totalTamales === 0 && order.atoleQuantity === 0) {
+    errorElement.textContent = "Agrega al menos un producto a tu pedido.";
     return;
   }
   errorElement.textContent = "Revisa el resumen que aparece arriba antes de enviar.";
@@ -126,8 +143,8 @@ form.addEventListener("submit", event => {
     errorElement.textContent = order.error;
     return;
   }
-  if (order.total === 0) {
-    errorElement.textContent = "Agrega al menos un tamal a tu pedido.";
+  if (order.totalTamales === 0 && order.atoleQuantity === 0) {
+    errorElement.textContent = "Agrega al menos un producto a tu pedido.";
     return;
   }
 
@@ -138,12 +155,15 @@ form.addEventListener("submit", event => {
     `Celular: ${celular}`,
     "",
     "*Mi pedido:*",
-    ...order.items.map(item => `• ${item.label}: ${item.quantity}`),
+    ...order.tamales.map(item => `• ${item.label}: ${item.quantity}`),
+    ...(order.atoleQuantity > 0 ? [`• Vaso de atole: ${order.atoleQuantity}`] : []),
     "",
-    `*TOTAL: ${order.total} TAMALES*`
+    `*TOTAL DE TAMALES: ${order.totalTamales}*`,
+    ...(order.atoleQuantity > 0 ? [`*VASOS DE ATOLE: ${order.atoleQuantity}*`] : [])
   ];
+
   const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
-  window.open(url, "_blank", "noopener");
+  window.location.href = url;
 });
 
 renderSummary();
