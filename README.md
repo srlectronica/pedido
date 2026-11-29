@@ -14,7 +14,7 @@ Formulario móvil estático que prepara el pedido y abre WhatsApp al número **5
 ## Cómo funciona
 
 - El cliente captura nombre, celular y cantidades.
-- Las cantidades se escriben manualmente; se aceptan enteros desde 0 en adelante.
+- Las cantidades se escriben manualmente; se aceptan enteros desde 0 en adelante. También incluye vaso de atole.
 - Los sabores con cantidad 0 no aparecen en el mensaje.
 - Si la cantidad de “Otro” es mayor que 0, debe especificarse el sabor.
 - Al pulsar “Enviar pedido por WhatsApp”, se abre WhatsApp con el mensaje preparado. El cliente debe pulsar **Enviar** en WhatsApp.

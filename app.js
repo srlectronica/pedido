@@ -6,7 +6,8 @@ const flavorFields = [
   ["Mole", "mole"],
   ["Dulce", "dulce"],
   ["Rajas", "rajas"],
-  ["Champiñones", "champinones"]
+  ["Champiñones", "champinones"],
+  ["Vaso de atole", "atole"]
 ];
 
 const form = document.getElementById("orderForm");
