@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#256b45">
+  <title>Pedido de tamales</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>Pedido de tamales</h1>
+      <p>Indica cuántos deseas de cada sabor.</p>
+    </header>
+
+    <form id="orderForm">
+      <section class="card" aria-labelledby="flavorsTitle">
+        <h2 id="flavorsTitle">Mi pedido</h2>
+        <div class="quantity-row">
+          <label for="verde">Verde</label>
+          <input id="verde" name="verde" type="number" min="0" step="1" value="0" inputmode="numeric">
+        </div>
+        <div class="quantity-row">
+          <label for="mole">Mole</label>
+          <input id="mole" name="mole" type="number" min="0" step="1" value="0" inputmode="numeric">
+        </div>
+        <div class="quantity-row">
+          <label for="dulce">Dulce</label>
+          <input id="dulce" name="dulce" type="number" min="0" step="1" value="0" inputmode="numeric">
+        </div>
+        <div class="quantity-row">
+          <label for="rajas">Rajas</label>
+          <input id="rajas" name="rajas" type="number" min="0" step="1" value="0" inputmode="numeric">
+        </div>
+        <div class="quantity-row">
+          <label for="champinones">Champiñones</label>
+          <input id="champinones" name="champinones" type="number" min="0" step="1" value="0" inputmode="numeric">
+        </div>
+
+        <div class="other-fields">
+          <label for="otroSabor">Otro sabor (opcional)</label>
+          <input id="otroSabor" name="otroSabor" type="text" maxlength="40" placeholder="Escribe el sabor">
+          <label for="otroCantidad">Cantidad</label>
+          <input id="otroCantidad" name="otroCantidad" type="number" min="0" step="1" value="0" inputmode="numeric">
+          <p class="hint">Si no deseas otro sabor, deja la cantidad en 0.</p>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="customerTitle">
+        <h2 id="customerTitle">Mis datos</h2>
+        <label for="nombre">Nombre</label>
+        <input id="nombre" name="nombre" type="text" maxlength="70" autocomplete="name" required placeholder="Tu nombre">
+        <label for="celular">Celular</label>
+        <input id="celular" name="celular" type="tel" maxlength="15" inputmode="tel" autocomplete="tel" required placeholder="Tu número de celular">
+      </section>
+
+      <section class="card summary" aria-live="polite">
+        <h2>Resumen del pedido</h2>
+        <div id="summaryItems" class="summary-items">
+          <p class="empty">Aún no has agregado tamales.</p>
+        </div>
+        <div class="total-line">
+          <span>Total de tamales</span>
+          <strong id="total">0</strong>
+        </div>
+      </section>
+
+      <p id="error" class="error" role="alert"></p>
+      <button type="button" id="reviewButton" class="button secondary">Revisar pedido</button>
+      <button type="submit" class="button primary">Enviar pedido por WhatsApp</button>
+      <p class="footnote">Al continuar, se abrirá WhatsApp con tu pedido listo para enviar.</p>
+    </form>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
